@@ -54,6 +54,7 @@ export function LinkPills({
   tabIndex,
   fill = false,
   row = false,
+  phoneRow = false,
 }: {
   links: LinkItem[]
   className?: string
@@ -62,6 +63,8 @@ export function LinkPills({
   fill?: boolean
   /** Keep every pill on one row, stretched to share the width. */
   row?: boolean
+  /** Phones only: one row, text sized to the screen width. */
+  phoneRow?: boolean
 }) {
   if (links.length === 0) return null
   const tight = row && links.length > 2
@@ -69,6 +72,7 @@ export function LinkPills({
     <ul
       className={cn(
         row ? (tight ? 'grid grid-cols-2 gap-1.5 sm:flex' : 'flex gap-1.5') : fill && links.length > 1 ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2',
+        phoneRow && 'max-sm:gap-1',
         className,
       )}
     >
@@ -83,12 +87,13 @@ export function LinkPills({
               'text-xs font-semibold whitespace-nowrap text-[var(--ink)] no-underline shadow-sm',
               'transition-all hover:-translate-y-px hover:border-[var(--fab-accent)] hover:text-[var(--fab-accent)]',
               tight && 'gap-1 px-2 text-[10.5px]',
+              phoneRow && 'max-sm:gap-1 max-sm:px-[5px] max-sm:text-[clamp(8.5px,2.3vw,12px)]',
             )}
           >
             <LinkIcon href={link.href} />
             {link.label}
             {tight ? null : (
-              <ArrowUpRight className="h-3 w-3 opacity-50 transition-opacity group-hover/link:opacity-100" aria-hidden="true" />
+              <ArrowUpRight className={cn('h-3 w-3 opacity-50 transition-opacity group-hover/link:opacity-100', phoneRow && 'max-sm:hidden')} aria-hidden="true" />
             )}
           </Link>
         </li>

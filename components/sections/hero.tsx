@@ -13,12 +13,14 @@ const HIGHLIGHT_ROLES = [
     role: 'Lecturer',
     org: 'Daffodil International University',
     short: 'Daffodil International University',
+    tiny: 'DIU',
     logo: '/logos/DIU-logo.webp',
   },
   {
     role: 'Co-Founder',
     org: 'NEVOLYN',
     short: 'NEVOLYN',
+    tiny: 'NEVOLYN',
     href: 'https://nevolyn.com/',
     logo: '/logos/nevolyn-icon.png',
   },
@@ -69,7 +71,7 @@ export function Hero() {
             <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-[var(--fab-accent)] lg:mx-0" aria-hidden="true" />
 
             {/* Current roles, then degree: one aligned block of equal width */}
-            <div className="mx-auto mt-6 flex w-full max-w-xl flex-col gap-3 lg:mx-0 lg:w-fit lg:max-w-full">
+            <div className="mx-auto mt-6 hidden w-full max-w-xl flex-col gap-3 lg:mx-0 lg:flex lg:w-fit lg:max-w-full">
               <ul className="flex flex-wrap gap-3">
                 {HIGHLIGHT_ROLES.map((item) => {
                   const body = (
@@ -126,8 +128,10 @@ export function Hero() {
               </div>
             </div>
 
+            <CompactHero />
+
             {/* Role pills */}
-            <ul className="mt-5 flex flex-wrap justify-center gap-2 lg:justify-start">
+            <ul className="mt-5 hidden flex-wrap justify-center gap-2 lg:flex lg:justify-start">
               {profile.titles.map((title) => (
                 <li
                   key={title}
@@ -139,7 +143,7 @@ export function Hero() {
             </ul>
 
             {/* Quick links: real logos, no background */}
-            <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 lg:justify-start">
+            <ul className="mt-7 hidden flex-wrap items-center justify-center gap-x-7 gap-y-3 lg:flex lg:justify-start">
               {QUICK_LINKS.map(({ label, href, Icon, iconClass }) => (
                 <li key={label}>
                   <Link
@@ -158,5 +162,95 @@ export function Hero() {
 
       <NowTicker />
     </section>
+  )
+}
+
+const PILL = 'flex items-center rounded-full border border-[var(--line-strong)] bg-[var(--panel)] shadow-sm'
+
+/**
+ * Phones and tablets (below lg). Every row stays on one line: sizes follow the
+ * screen width, and long names shorten on narrow screens.
+ */
+function CompactHero() {
+  return (
+    <div className="mx-auto mt-6 flex w-full max-w-3xl flex-col items-center lg:hidden">
+      {/* Roles: one line */}
+      <ul className="flex w-full justify-center gap-[2vw] sm:gap-3">
+        {HIGHLIGHT_ROLES.map((item) => {
+          const body = (
+            <>
+              <Image
+                src={item.logo}
+                alt=""
+                width={36}
+                height={36}
+                className="h-[6.4vw] w-[6.4vw] shrink-0 rounded-full object-contain sm:h-9 sm:w-9"
+              />
+              <span className="whitespace-nowrap text-[clamp(10px,3.1vw,14px)] font-bold text-[var(--ink)]">
+                {item.role} @ <span className="md:hidden">{item.tiny}</span>
+                <span className="hidden md:inline">{item.short}</span>
+              </span>
+              {'href' in item ? (
+                <ArrowUpRight className="-ml-1 hidden h-3.5 w-3.5 shrink-0 text-[var(--fab-accent)] sm:block" aria-hidden="true" />
+              ) : null}
+            </>
+          )
+          const cardClass = cn(PILL, 'h-full w-full justify-center gap-[1.4vw] py-1 pr-[3vw] pl-1 sm:gap-2.5 sm:py-1.5 sm:pr-5 sm:pl-1.5')
+          return (
+            <li key={item.role} title={item.org} className="min-w-0">
+              {'href' in item ? (
+                <Link href={item.href} className={cn(cardClass, 'no-underline')}>
+                  {body}
+                </Link>
+              ) : (
+                <div className={cardClass}>{body}</div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {/* Degree: one line */}
+      <div className={cn(PILL, 'mt-[2.5vw] gap-[1.6vw] py-1 pr-[3.5vw] pl-1.5 sm:mt-3 sm:gap-2.5 sm:py-1.5 sm:pr-5')}>
+        <Image
+          src="/logos/BUET-logo.webp"
+          alt="BUET"
+          width={36}
+          height={36}
+          className="h-[6.4vw] w-[6.4vw] shrink-0 object-contain sm:h-9 sm:w-9"
+        />
+        <p className="whitespace-nowrap text-[clamp(10px,3.1vw,14px)] font-bold text-[var(--ink)]">
+          <span className="md:hidden">B.Sc. in CSE, BUET</span>
+          <span className="hidden md:inline">Bachelor of Science (B.Sc.) in Computer Science and Engineering, BUET</span>
+        </p>
+      </div>
+
+      {/* Titles: one line */}
+      <ul className="mt-[5vw] flex w-full justify-center gap-[1.4vw] sm:mt-5 sm:gap-2">
+        {profile.titles.map((title) => (
+          <li
+            key={title}
+            className="whitespace-nowrap rounded-full border border-[var(--line-strong)] bg-[var(--panel)] px-[2vw] py-0.5 text-[clamp(8.5px,2.75vw,14px)] font-bold text-[var(--ink)] sm:px-3 sm:py-1 sm:tracking-wide"
+          >
+            {title}
+          </li>
+        ))}
+      </ul>
+
+      {/* Quick links: one line */}
+      <ul className="mt-[6vw] flex w-full items-center justify-between px-[1vw] sm:mt-7 sm:px-0 sm:justify-center sm:gap-x-7">
+        {QUICK_LINKS.map(({ label, href, Icon, iconClass }) => (
+          <li key={label}>
+            <Link
+              href={href}
+              className="group inline-flex items-center gap-[1.2vw] whitespace-nowrap text-[clamp(9.5px,2.95vw,16px)] font-semibold text-[var(--ink)] no-underline transition-colors hover:text-[var(--fab-accent)] sm:gap-2.5"
+            >
+              <Icon className={`h-[5vw] w-[5vw] shrink-0 transition-transform group-hover:scale-110 sm:h-7 sm:w-7 ${iconClass}`} />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

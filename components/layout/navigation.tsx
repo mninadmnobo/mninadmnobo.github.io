@@ -127,6 +127,10 @@ export function Navigation() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-[max(1rem,calc(env(safe-area-inset-top)+0.25rem))] sm:px-6">
+      {/* Tapping anywhere outside the open menu closes it */}
+      {menuOpen && (
+        <div className="fixed inset-0 -z-10 xl:hidden" aria-hidden="true" onClick={() => setMenuOpen(false)} />
+      )}
 
       {/* ── Pill bar ── */}
       <div
@@ -245,6 +249,25 @@ export function Navigation() {
                 <span className="relative z-10">LET&#39;S CONNECT</span>
               </Link>
 
+              {/* "Let's Connect" icon — phones */}
+              <Link
+                href="#contact"
+                onClick={(e) => handleNavClick('#contact', e)}
+                aria-label="Let's Connect"
+                className={cn(
+                  'flex h-10 w-10 items-center justify-center rounded-full no-underline sm:hidden',
+                  isContactActive
+                    ? 'text-[var(--btn-ink)]'
+                    : 'border border-[var(--fab-accent)] bg-[var(--panel)] text-[var(--fab-accent)]',
+                )}
+                style={isContactActive ? {
+                  backgroundImage: 'linear-gradient(100deg, var(--btn-from), var(--btn-to))',
+                  boxShadow: '0 8px 25px -8px var(--btn-from)',
+                } : {}}
+              >
+                <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
+              </Link>
+
 
               {/* Mobile hamburger */}
               <button
@@ -317,25 +340,6 @@ export function Navigation() {
               </Link>
             )
           })}
-
-          {/* Mobile "Let's Connect" button */}
-          <div className="mt-2">
-            <Link
-              href="#contact"
-              onClick={(e) => handleNavClick('#contact', e)}
-              className={cn(
-                'flex w-full items-center justify-center gap-1.5 rounded-2xl px-4 py-3',
-                'text-sm font-semibold text-[var(--btn-ink)] no-underline active:scale-[0.98] touch-manipulation',
-              )}
-              style={{
-                backgroundImage: 'linear-gradient(100deg, var(--btn-from), var(--btn-to))',
-                boxShadow: '0 8px 25px -8px var(--btn-from)',
-              }}
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Let&#39;s Connect
-            </Link>
-          </div>
         </div>
       )}
     </header>

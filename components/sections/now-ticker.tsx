@@ -84,12 +84,43 @@ export function NowTicker() {
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') hovering = false
     }
-    const onDown = () => {
+    // Mouse or pen pressed on the strip.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
       holding = true
     }
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || !holding) return
       holding = false
       pauseBriefly()
+    }
+
+    // Touch: only a sideways swipe that starts on the strip stops it. Scrolling
+    // the page up or down, on the strip or anywhere else, never does.
+    let touchX = 0
+    let touchY = 0
+    let touchOnStrip = false
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      touchX = t.clientX
+      touchY = t.clientY
+      touchOnStrip = true
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touchOnStrip || holding) return
+      const t = e.touches[0]
+      const dx = Math.abs(t.clientX - touchX)
+      const dy = Math.abs(t.clientY - touchY)
+      if (dx < 6 && dy < 6) return
+      if (dx > dy) holding = true
+      else touchOnStrip = false
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      const sideways = t && Math.abs(t.clientX - touchX) > Math.max(6, Math.abs(t.clientY - touchY))
+      if (touchOnStrip && (holding || sideways)) pauseBriefly()
+      if (touchOnStrip) holding = false
+      touchOnStrip = false
     }
 
     // Start one copy in, so scrolling left by hand works straight away.
@@ -99,10 +130,11 @@ export function NowTicker() {
     track.addEventListener('pointerenter', onEnter)
     track.addEventListener('pointerleave', onLeave)
     track.addEventListener('pointerdown', onDown)
-    track.addEventListener('touchstart', onDown, { passive: true })
+    track.addEventListener('touchstart', onTouchStart, { passive: true })
+    track.addEventListener('touchmove', onTouchMove, { passive: true })
+    track.addEventListener('touchend', onTouchEnd)
+    track.addEventListener('touchcancel', onTouchEnd)
     window.addEventListener('pointerup', onUp)
-    window.addEventListener('touchend', onUp)
-    window.addEventListener('touchcancel', onUp)
     track.addEventListener('wheel', pauseBriefly, { passive: true })
     track.addEventListener('scroll', wrap, { passive: true })
     frame = requestAnimationFrame(tick)
@@ -112,10 +144,11 @@ export function NowTicker() {
       track.removeEventListener('pointerenter', onEnter)
       track.removeEventListener('pointerleave', onLeave)
       track.removeEventListener('pointerdown', onDown)
-      track.removeEventListener('touchstart', onDown)
+      track.removeEventListener('touchstart', onTouchStart)
+      track.removeEventListener('touchmove', onTouchMove)
+      track.removeEventListener('touchend', onTouchEnd)
+      track.removeEventListener('touchcancel', onTouchEnd)
       window.removeEventListener('pointerup', onUp)
-      window.removeEventListener('touchend', onUp)
-      window.removeEventListener('touchcancel', onUp)
       track.removeEventListener('wheel', pauseBriefly)
       track.removeEventListener('scroll', wrap)
     }
@@ -123,7 +156,7 @@ export function NowTicker() {
 
   return (
     <div
-      className="relative mt-12 border-y border-[var(--line)] bg-[var(--panel)]/70 backdrop-blur md:mt-16"
+      className="relative mt-12 border-y border-[var(--line)] bg-[var(--panel)]/85 md:mt-16 md:bg-[var(--panel)]/70 md:backdrop-blur"
       style={{
         maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
         WebkitMaskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',

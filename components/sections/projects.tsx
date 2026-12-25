@@ -88,8 +88,8 @@ export function Projects() {
               className="flex shrink-0 items-stretch gap-5 sm:gap-6"
             >
               <TitleCard />
-              {projects.map((project) => (
-                <div key={project.id} data-card className={CARD_STYLE}>
+              {projects.map((project, i) => (
+                <div key={project.id} data-card data-start={i === 0 || undefined} className={CARD_STYLE}>
                   <ProjectCard project={project} tabbable={n === 0} />
                 </div>
               ))}

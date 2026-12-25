@@ -41,13 +41,31 @@ export function Research() {
       </div>
 
       <AutoGlideStream label="Research experience" className="md:hidden">
-        {research.map((item) => (
-          <div key={item.id} className="flex w-[min(84vw,360px)] shrink-0">
+        <ResearchTitleCard />
+        {research.map((item, i) => (
+          <div key={item.id} data-start={i === 0 || undefined} className="flex w-[min(84vw,360px)] shrink-0">
             <ResearchCard item={item} />
           </div>
         ))}
       </AutoGlideStream>
     </section>
+  )
+}
+
+/** Phones: marks where the research loop starts again, like the projects title card. */
+function ResearchTitleCard() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex w-[min(84vw,360px)] shrink-0 flex-col items-center justify-center rounded-3xl border border-[var(--line-strong)] bg-[var(--panel)] p-8 text-center shadow-sm"
+    >
+      <p className="bg-gradient-to-r from-[var(--btn-from)] to-[var(--btn-to)] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">Research Experience</p>
+      <div className="mt-2 flex items-center justify-center gap-2.5">
+        <span className="h-px w-6 bg-[var(--fab-accent)]/70" />
+        <span className="text-[10px] font-semibold tracking-[0.2em] text-[var(--ink-muted)] uppercase">Publications &amp; Thesis</span>
+        <span className="h-px w-6 bg-[var(--fab-accent)]/70" />
+      </div>
+    </div>
   )
 }
 

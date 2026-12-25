@@ -89,14 +89,14 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
     >
       <div className={cn('h-1 bg-gradient-to-r', look.bar)} aria-hidden="true" />
 
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
         {/* Header: logo, role, organisation, period */}
-        <header className="flex items-start gap-4">
+        <header className="flex items-start gap-4 max-sm:gap-3">
           {role.logo ? (
             <span
               className={cn(
-                'relative flex h-12 shrink-0 items-center justify-center sm:h-16',
-                role.logo.wide ? 'w-24 sm:w-32' : 'w-12 sm:w-16',
+                'relative flex h-10 shrink-0 items-center justify-center sm:h-16',
+                role.logo.wide ? 'w-[4.5rem] sm:w-32' : 'w-10 sm:w-16',
               )}
             >
               <span className="relative h-full w-full">
@@ -107,8 +107,8 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-              <h4 className="text-base font-bold text-[var(--ink)] sm:text-lg">{role.title}</h4>
-              <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+              <h4 className="text-[clamp(12px,3.6vw,16px)] font-bold text-[var(--ink)] sm:text-lg">{role.title}</h4>
+              <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 max-sm:px-2 max-sm:text-[clamp(9px,2.6vw,11px)]">
                 {role.current ? (
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
@@ -118,8 +118,8 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
                 {role.period}
               </span>
             </div>
-            <p className={cn('mt-0.5 text-sm font-semibold', look.org)}>{role.organization}</p>
-            {role.unit ? <p className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{role.unit}</p> : null}
+            <p className={cn('mt-0.5 text-sm font-semibold max-sm:text-[clamp(10.5px,3.15vw,14px)]', look.org)}>{role.organization}</p>
+            {role.unit ? <p className="mt-0.5 text-[13px] text-[var(--ink-muted)] max-sm:text-[clamp(10.5px,3vw,13px)]">{role.unit}</p> : null}
           </div>
         </header>
 
@@ -128,17 +128,17 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
         {role.workstreams ? (
           <div className="grid gap-4 md:grid-cols-2">
             {role.workstreams.map((ws) => (
-              <div key={ws.title} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <h5 className={cn('text-[13px] font-bold tracking-[0.06em] uppercase', look.org)}>{ws.title}</h5>
+              <div key={ws.title} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 max-sm:p-3">
+                <h5 className={cn('text-[13px] font-bold tracking-[0.06em] uppercase max-sm:text-[clamp(9.5px,3.05vw,13px)] max-sm:tracking-[0.03em]', look.org)}>{ws.title}</h5>
                 <ul className="flex flex-wrap gap-1 sm:flex-nowrap md:flex-wrap lg:flex-nowrap">
                   {ws.tech.map((t) => (
-                    <li key={t} className={cn('flex-auto rounded-full border px-2 py-0.5 text-center text-[10.5px] font-semibold whitespace-nowrap', look.chip)}>
+                    <li key={t} className={cn('flex-auto rounded-full border px-2 py-0.5 text-center text-[10.5px] font-semibold whitespace-nowrap max-sm:px-1 max-sm:text-[clamp(8px,2.4vw,10.5px)]', look.chip)}>
                       {t}
                     </li>
                   ))}
                 </ul>
                 <Bullets points={ws.points} dot={look.dot} />
-                {ws.links ? <LinkPills links={ws.links} className="mt-auto pt-1" /> : null}
+                {ws.links ? <LinkPills links={ws.links} phoneRow className="mt-auto pt-1" /> : null}
               </div>
             ))}
           </div>
@@ -146,8 +146,8 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
       </div>
 
       {role.links ? (
-        <div className={cn('border-t px-5 py-3.5 sm:px-6', look.foot)}>
-          <LinkPills links={role.links} />
+        <div className={cn('border-t px-4 py-3.5 sm:px-6', look.foot)}>
+          <LinkPills links={role.links} phoneRow />
         </div>
       ) : null}
     </article>

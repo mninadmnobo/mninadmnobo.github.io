@@ -23,8 +23,12 @@ type Refs = {
  * four identical copies of its content. The position wraps by exactly one
  * copy's width, so the loop has no seam.
  *
- * Stops while hovered with a mouse, held with a finger, or while something
- * inside has keyboard focus; idle while off screen. Can be moved by hand
+ * Starts at the element marked `data-start` inside the first copy, and goes
+ * back there each time the row leaves the screen, so it always opens on item 1.
+ *
+ * Stops while hovered with a mouse, swiped sideways with a finger, or while
+ * something inside has keyboard focus; idle while off screen. Scrolling the
+ * page up or down never stops it. Can be moved by hand
  * (wheel, swipe, mouse drag) and resumes shortly after. No gliding for
  * visitors who prefer reduced motion.
  */
@@ -49,6 +53,17 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
     const copyWidth = () => {
       const next = copy.nextElementSibling as HTMLElement | null
       return next ? next.offsetLeft - copy.offsetLeft : copy.offsetWidth
+    }
+
+    // Scroll position that puts the first item at the left edge.
+    const startPos = () => {
+      const first = copy.querySelector<HTMLElement>('[data-start]')
+      const offset = first ? first.getBoundingClientRect().left - copy.getBoundingClientRect().left : 0
+      return copyWidth() + offset
+    }
+    const toStart = () => {
+      track.scrollLeft = startPos()
+      pos = lastSet = track.scrollLeft
     }
 
     // Keep the position within the second copy, [w, 2w).
@@ -98,6 +113,7 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
       if (e.pointerType === 'mouse') hovering = false
     }
     const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
       holding = true
       if (e.pointerType === 'mouse' && e.button === 0) {
         dragging = true
@@ -118,8 +134,29 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
       dragging = false
       pauseBriefly()
     }
-    const onTouchStart = () => {
-      holding = true
+    // Touch: only a sideways swipe that starts on the row stops it.
+    let touchX = 0
+    let touchY = 0
+    let touchOnRow = false
+    const onTouchStart = (e: TouchEvent) => {
+      touchX = e.touches[0].clientX
+      touchY = e.touches[0].clientY
+      touchOnRow = true
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touchOnRow || holding) return
+      const dx = Math.abs(e.touches[0].clientX - touchX)
+      const dy = Math.abs(e.touches[0].clientY - touchY)
+      if (dx < 6 && dy < 6) return
+      if (dx > dy) holding = true
+      else touchOnRow = false
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      const sideways = t && Math.abs(t.clientX - touchX) > Math.max(6, Math.abs(t.clientY - touchY))
+      if (touchOnRow && (holding || sideways)) pauseBriefly()
+      if (touchOnRow) holding = false
+      touchOnRow = false
     }
     // A drag should not also open the link it started on.
     const onClick = (e: MouseEvent) => {
@@ -140,14 +177,15 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
       typeof IntersectionObserver === 'undefined'
         ? null
         : new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting
-          }, { threshold: 0.15 })
+            visible = entry.isIntersecting && entry.intersectionRatio >= 0.15
+            // Fully off screen: go back to item 1, unseen.
+            if (!entry.isIntersecting) toStart()
+          }, { threshold: [0, 0.15] })
     if (observer) observer.observe(section)
     else visible = true
 
-    // Start one copy in, so moving left by hand works straight away.
-    track.scrollLeft = copyWidth()
-    pos = lastSet = track.scrollLeft
+    // Start one copy in, on item 1, so moving left by hand works straight away.
+    toStart()
 
     track.addEventListener('pointerenter', onEnter)
     track.addEventListener('pointerleave', onLeave)
@@ -156,8 +194,9 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
     track.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchend', onUp)
-    window.addEventListener('touchcancel', onUp)
+    track.addEventListener('touchmove', onTouchMove, { passive: true })
+    track.addEventListener('touchend', onTouchEnd)
+    track.addEventListener('touchcancel', onTouchEnd)
     track.addEventListener('wheel', pauseBriefly, { passive: true })
     track.addEventListener('click', onClick, true)
     track.addEventListener('focusin', onFocusIn)
@@ -174,8 +213,9 @@ export function useAutoGlide({ trackRef, copyRef, watchRef, pauseUntilRef, speed
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
       track.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchend', onUp)
-      window.removeEventListener('touchcancel', onUp)
+      track.removeEventListener('touchmove', onTouchMove)
+      track.removeEventListener('touchend', onTouchEnd)
+      track.removeEventListener('touchcancel', onTouchEnd)
       track.removeEventListener('wheel', pauseBriefly)
       track.removeEventListener('click', onClick, true)
       track.removeEventListener('focusin', onFocusIn)
