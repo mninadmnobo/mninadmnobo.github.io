@@ -14,6 +14,7 @@ export default function CvPage() {
   return (
     <DocumentPage
       eyebrow="Curriculum Vitae"
+      shortName="CV"
       description="View, download, or edit my professional CV. Available in PDF format for easy sharing and in LaTeX source for customization."
       pdfHref="/Mohammad_Ninad_Mahmud_Nobo_CV.pdf"
     >
