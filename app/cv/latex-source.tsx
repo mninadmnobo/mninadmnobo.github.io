@@ -47,19 +47,22 @@ export function LatexSource() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--panel)] shadow-sm flex flex-col h-[88vh] min-h-[40rem] max-h-[80rem]">
+    <div className="@container overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--panel)] shadow-sm flex flex-col h-[88vh] min-h-[40rem] max-h-[80rem]">
       {/* Header bar - 100% Symmetrical with PdfFrame */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--panel-2)]/60 px-4 sm:px-5">
         <div className="flex items-center gap-2 overflow-hidden">
           <Code className="h-4 w-4 shrink-0 text-[var(--fab-accent)]" aria-hidden="true" />
-          <span className="truncate text-sm font-semibold text-[var(--ink)]">LaTeX Source (.tex)</span>
+          <span className="truncate text-sm font-semibold text-[var(--ink)]">
+            {/* Shortened by the panel's own width, like the PDF header */}
+            LaTeX<span className="hidden @min-[28.75rem]:inline"> Source (.tex)</span>
+          </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={copy}
             disabled={!source}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--panel)] px-3 text-xs font-semibold text-[var(--ink)] shadow-2xs transition-all hover:border-[var(--fab-accent)] hover:text-[var(--fab-accent)] disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--panel)] px-3 @max-[20rem]:px-2 text-xs font-semibold text-[var(--ink)] shadow-2xs transition-all hover:border-[var(--fab-accent)] hover:text-[var(--fab-accent)] disabled:opacity-50 cursor-pointer"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
@@ -72,10 +75,12 @@ export function LatexSource() {
           <Link
             href={SOURCE_PATH}
             download
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--panel)] px-3 text-xs font-semibold text-[var(--ink)] shadow-2xs transition-all hover:border-[var(--fab-accent)] hover:text-[var(--fab-accent)] no-underline"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--panel)] px-3 @max-[20rem]:px-2 text-xs font-semibold text-[var(--ink)] shadow-2xs transition-all hover:border-[var(--fab-accent)] hover:text-[var(--fab-accent)] no-underline"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download .tex</span>
+            <span>
+              Download<span className="hidden @min-[28.75rem]:inline"> .tex</span>
+            </span>
           </Link>
         </div>
       </div>
