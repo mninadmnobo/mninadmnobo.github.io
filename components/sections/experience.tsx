@@ -8,23 +8,18 @@ import { Reveal } from '@/components/ui/reveal'
 import { LinkPills } from '@/components/ui/chips'
 
 type Look = {
-  /** Group label pill. */
-  pill: string
   card: string
-  bar: string
   org: string
   dot: string
   chip: string
   foot: string
 }
 
-/** One shared, restrained look for every track (white cards, favicon blue accent). */
+/** One shared, restrained look for every track (white cards, one blue accent). */
 const LOOK: Look = {
-  pill: 'from-[var(--btn-from)] to-[var(--btn-to)]',
   card: 'border-slate-200 from-white via-white to-white hover:border-slate-300 hover:shadow-[0_18px_36px_-16px_rgba(15,23,42,0.25)]',
-  bar: 'from-[var(--btn-from)] to-[var(--btn-to)]',
-  org: 'text-blue-700',
-  dot: 'bg-blue-600',
+  org: 'text-[var(--fab-accent)]',
+  dot: 'bg-[var(--fab-accent)]',
   chip: 'border-slate-200 bg-slate-50 text-slate-700',
   foot: 'border-slate-100 bg-slate-50/80',
 }
@@ -51,15 +46,10 @@ export function Experience() {
               <div key={group.id}>
                 <Reveal>
                   <h3 className="mb-5 flex items-center gap-3">
-                    <span
-                      className={cn(
-                        'rounded-full bg-gradient-to-r px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-white uppercase shadow-md',
-                        look.pill,
-                      )}
-                    >
+                    <span className="rounded-full border border-[var(--fab-accent)]/20 bg-[var(--fab-accent-quiet)] px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-[var(--fab-accent)] uppercase">
                       {group.label}
                     </span>
-                    <span className={cn('h-0.5 flex-1 rounded-full bg-gradient-to-r opacity-30', look.pill)} aria-hidden="true" />
+                    <span className="h-px flex-1 bg-[var(--line-strong)]" aria-hidden="true" />
                   </h3>
                 </Reveal>
 
@@ -87,7 +77,7 @@ function RoleCard({ role, look }: { role: Role; look: Look }) {
         look.card,
       )}
     >
-      <div className={cn('h-1 bg-gradient-to-r', look.bar)} aria-hidden="true" />
+      <div className="h-1 bg-[var(--fab-accent)]" aria-hidden="true" />
 
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
         {/* Header: logo, role, organisation, period */}

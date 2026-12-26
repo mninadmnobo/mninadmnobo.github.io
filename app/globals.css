@@ -434,10 +434,6 @@
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: var(--fab-accent);
-    background-image: linear-gradient(90deg, var(--btn-from), var(--btn-to), var(--grad-c));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
   }
 
   /* ── Chip / tag pill ──────────────────────────────────────────────────── */

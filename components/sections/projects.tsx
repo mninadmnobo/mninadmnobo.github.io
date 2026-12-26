@@ -7,7 +7,6 @@ import { projects } from '@/lib/data'
 import type { Work } from '@/lib/types/profile'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Reveal } from '@/components/ui/reveal'
-import { cn } from '@/lib/utils'
 import { LinkPills } from '@/components/ui/chips'
 import { GLIDE_RESUME_AFTER, useAutoGlide } from '@/components/ui/auto-glide'
 
@@ -122,7 +121,7 @@ function TitleCard() {
       className={`${CARD_STYLE} flex flex-col items-center justify-center gap-4 rounded-3xl border border-[var(--line-strong)] bg-[var(--panel)] p-8 text-center shadow-sm`}
     >
       <div>
-        <p className="bg-gradient-to-r from-[var(--btn-from)] to-[var(--btn-to)] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">Academic Projects</p>
+        <p className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">Academic Projects</p>
         <div className="mt-2 flex items-center justify-center gap-2.5">
           <span className="h-px w-6 bg-[var(--fab-accent)]/70" />
           <span className="text-[10px] font-semibold tracking-[0.2em] text-[var(--ink-muted)] uppercase">B.Sc. in CSE, BUET</span>
@@ -143,38 +142,18 @@ const KEY_TECH: Record<string, string[]> = {
   'compiler-construction': ['C++17', 'Flex', 'Bison/Yacc', '8086 Assembly'],
 }
 
-/**
- * Restrained palette: white cards, one cool accent each (blue, indigo, teal,
- * cycled) on the top bar, area label and bullets only.
- */
-type Look = { card: string; bar: string; chip: string; dot: string; eyebrow: string; foot: string }
-const BASE = {
-  card: 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-[0_18px_36px_-16px_rgba(15,23,42,0.25)]',
-  chip: 'border-slate-200 bg-slate-50 text-slate-700',
-  foot: 'border-slate-100 bg-slate-50/80',
-}
-const ACCENTS: Look[] = [
-  { ...BASE, bar: 'from-blue-600 to-indigo-500', dot: 'bg-blue-600', eyebrow: 'text-blue-700' },
-  { ...BASE, bar: 'from-indigo-600 to-violet-500', dot: 'bg-indigo-600', eyebrow: 'text-indigo-700' },
-  { ...BASE, bar: 'from-teal-600 to-cyan-500', dot: 'bg-teal-600', eyebrow: 'text-teal-700' },
-]
-
 function ProjectCard({ project, tabbable }: { project: Work; tabbable: boolean }) {
-  const look = ACCENTS[Math.max(0, projects.indexOf(project)) % ACCENTS.length]
   return (
     <article
-      className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1',
-        look.card,
-      )}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_36px_-16px_rgba(15,23,42,0.25)]"
     >
-      <div className={cn('h-1 bg-gradient-to-r', look.bar)} aria-hidden="true" />
+      <div className="h-1 bg-[var(--fab-accent)]" aria-hidden="true" />
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         {/* Header: area, year, title */}
         <div>
           <div className="flex items-center justify-between gap-2">
-            <p className={cn('min-w-0 text-[10px] font-bold tracking-[0.03em] whitespace-nowrap uppercase max-[359px]:whitespace-normal sm:text-[11px] sm:tracking-[0.07em]', look.eyebrow)}>{project.subtitle}</p>
+            <p className="min-w-0 text-[10px] font-bold tracking-[0.03em] whitespace-nowrap text-[var(--fab-accent)] uppercase max-[359px]:whitespace-normal sm:text-[11px] sm:tracking-[0.07em]">{project.subtitle}</p>
             <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700">
               {project.year}
             </span>
@@ -185,7 +164,7 @@ function ProjectCard({ project, tabbable }: { project: Work; tabbable: boolean }
         <ul className="space-y-1.5">
           {project.points.map((point) => (
             <li key={point} className="flex gap-2 text-[13px] leading-relaxed text-[var(--ink-muted)] sm:text-justify">
-              <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', look.dot)} aria-hidden="true" />
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fab-accent)]" aria-hidden="true" />
               <span>{point}</span>
             </li>
           ))}
@@ -193,14 +172,14 @@ function ProjectCard({ project, tabbable }: { project: Work; tabbable: boolean }
 
         <ul className="mt-auto flex flex-wrap gap-1 sm:flex-nowrap">
           {(KEY_TECH[project.id] ?? project.tech.slice(0, 3)).map((t) => (
-            <li key={t} className={cn('flex-auto rounded-full border px-1.5 py-0.5 text-center text-[10px] font-semibold whitespace-nowrap sm:px-2 sm:text-[10.5px]', look.chip)}>
+            <li key={t} className="flex-auto rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-center text-[10px] font-semibold whitespace-nowrap text-slate-700 sm:px-2 sm:text-[10.5px]">
               {t}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className={cn('border-t px-4 py-3', look.foot)}>
+      <div className="border-t border-slate-100 bg-slate-50/80 px-4 py-3">
         <LinkPills links={project.links} tabIndex={tabbable ? undefined : -1} row />
       </div>
     </article>

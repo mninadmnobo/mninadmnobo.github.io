@@ -1,22 +1,9 @@
 import { research } from '@/lib/data'
-import { cn } from '@/lib/utils'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Reveal } from '@/components/ui/reveal'
 import { LinkPills } from '@/components/ui/chips'
 import { AutoGlideStream } from '@/components/ui/auto-glide'
 import type { Work } from '@/lib/types/profile'
-
-/** Restrained palette, matching the project cards: white card, one cool accent. */
-type Look = { grad: string; card: string; dot: string; tag: string; foot: string }
-const BASE = {
-  card: 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-[0_18px_36px_-16px_rgba(15,23,42,0.25)]',
-  foot: 'border-slate-100 bg-slate-50/80',
-}
-const RESEARCH_LOOK: Record<string, Look> = {
-  medcar: { ...BASE, grad: 'from-blue-600 to-indigo-500', dot: 'bg-blue-600', tag: 'border-blue-200 bg-blue-50 text-blue-700' },
-  autotestgenx: { ...BASE, grad: 'from-indigo-600 to-violet-500', dot: 'bg-indigo-600', tag: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
-  'bengali-loop': { ...BASE, grad: 'from-teal-600 to-cyan-500', dot: 'bg-teal-600', tag: 'border-teal-200 bg-teal-50 text-teal-700' },
-}
 
 /**
  * Research experience: MedCAR, AutoTestGenX, Bengali-Loop.
@@ -59,7 +46,7 @@ function ResearchTitleCard() {
       aria-hidden="true"
       className="flex w-[min(84vw,360px)] shrink-0 flex-col items-center justify-center rounded-3xl border border-[var(--line-strong)] bg-[var(--panel)] p-8 text-center shadow-sm"
     >
-      <p className="bg-gradient-to-r from-[var(--btn-from)] to-[var(--btn-to)] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">Research Experience</p>
+      <p className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">Research Experience</p>
       <div className="mt-2 flex items-center justify-center gap-2.5">
         <span className="h-px w-6 bg-[var(--fab-accent)]/70" />
         <span className="text-[10px] font-semibold tracking-[0.2em] text-[var(--ink-muted)] uppercase">Publications &amp; Thesis</span>
@@ -70,15 +57,11 @@ function ResearchTitleCard() {
 }
 
 function ResearchCard({ item }: { item: Work }) {
-  const look = RESEARCH_LOOK[item.id] ?? RESEARCH_LOOK.autotestgenx
   return (
     <article
-      className={cn(
-        'group relative flex w-full flex-col overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1',
-        look.card,
-      )}
+      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_36px_-16px_rgba(15,23,42,0.25)]"
     >
-      <div className={cn('h-1 bg-gradient-to-r', look.grad)} aria-hidden="true" />
+      <div className="h-1 bg-[var(--fab-accent)]" aria-hidden="true" />
 
       <div className="relative flex flex-1 flex-col gap-4 p-5 sm:p-6">
         {/* Header: tags, year, title */}
@@ -86,7 +69,7 @@ function ResearchCard({ item }: { item: Work }) {
           <div className="flex items-start justify-between gap-3">
             <p className="flex flex-wrap gap-1.5">
               {[item.subtitle, item.badge].filter(Boolean).map((tag) => (
-                <span key={tag} className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-bold', look.tag)}>
+                <span key={tag} className="rounded-full border border-[var(--fab-accent)]/20 bg-[var(--fab-accent-quiet)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--fab-accent)]">
                   {tag}
                 </span>
               ))}
@@ -101,14 +84,14 @@ function ResearchCard({ item }: { item: Work }) {
         <ul className="space-y-2">
           {item.points.map((point) => (
             <li key={point} className="flex gap-2.5 text-[13px] leading-relaxed text-[var(--ink-muted)] sm:text-justify">
-              <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', look.dot)} aria-hidden="true" />
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fab-accent)]" aria-hidden="true" />
               <span>{point}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className={cn('relative mt-auto border-t px-5 py-3.5 sm:px-6', look.foot)}>
+      <div className="relative mt-auto border-t border-slate-100 bg-slate-50/80 px-5 py-3.5 sm:px-6">
         <LinkPills links={item.links} fill />
       </div>
     </article>
