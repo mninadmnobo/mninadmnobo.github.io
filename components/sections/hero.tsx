@@ -35,7 +35,7 @@ const AFFILIATIONS: Affiliation[] = [
     brand: 'buet',
     // Sized so the full degree stays on one line at every width.
     titleClass:
-      'text-[min(2.45vw,11.8px)] tracking-[-0.02em] sm:text-[13.5px] sm:tracking-normal md:text-[15px] lg:text-[13.5px] xl:text-[15px]',
+      'text-[min(2.38vw,12px)] tracking-[-0.02em] sm:text-[13.5px] sm:tracking-normal md:text-[15px] lg:text-[13.5px] xl:text-[15px]',
   },
 ]
 
@@ -51,7 +51,7 @@ export function Hero() {
     <section id="top" className="relative overflow-hidden pt-24 pb-6 sm:pt-28 md:pt-32 md:pb-8" aria-labelledby="hero-name">
       <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <div className="container-page relative max-sm:px-[2vw]!">
+      <div className="container-page relative max-sm:px-[4vw]!">
         <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 xl:gap-24">
           {/* Portrait: first on phones, right on wider screens */}
           <div className="relative mx-auto h-52 w-52 overflow-hidden rounded-full border-4 border-[var(--panel)] bg-[var(--panel-2)] shadow-[var(--shadow-card)] ring-1 ring-[var(--line-strong)] sm:h-64 sm:w-64 lg:order-last lg:mx-0 lg:h-72 lg:w-72 lg:-translate-x-6 lg:translate-y-8 xl:h-80 xl:w-80 xl:-translate-x-16">
@@ -73,13 +73,13 @@ export function Hero() {
 
             <h1
               id="hero-name"
-              className="mt-1.5 whitespace-nowrap text-[6vw] sm:text-[min(5.5vw,2.75rem)] font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-[2.2rem] xl:text-[2.6rem]"
+              className="mt-1.5 whitespace-nowrap text-[5.4vw] sm:text-[min(5.5vw,2.75rem)] font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-[2.2rem] xl:text-[2.6rem]"
             >
               {profile.name}
             </h1>
 
             {/* Titles: one line at every width */}
-            <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:justify-start lg:text-base">
+            <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(2.8vw,17px)] sm:text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:justify-start lg:text-base">
               {profile.titles.map((title, i) => (
                 <li key={title} className="flex items-center">
                   {i > 0 ? (
@@ -130,7 +130,7 @@ const ARROW =
 function AffiliationBox({ item }: { item: Affiliation }) {
   // mix-blend-multiply hides the white square baked into the DIU and BUET logos.
   const boxClass =
-    'brand-card relative flex h-full items-center gap-[min(1.6vw,8px)] overflow-hidden rounded-2xl border px-[min(1.8vw,9px)] py-3 sm:gap-3 sm:py-2.5 sm:pr-5 sm:pl-3.5'
+    'brand-card relative flex h-full items-center gap-[min(1.4vw,7px)] overflow-hidden rounded-2xl border px-[min(1.8vw,9px)] py-1.5 sm:gap-3 sm:py-2.5 sm:pr-5 sm:pl-3.5'
   const body = (
     <>
       {/* Faint oversized logo behind the text */}
@@ -141,12 +141,12 @@ function AffiliationBox({ item }: { item: Affiliation }) {
         height={112}
         className="pointer-events-none absolute top-1/2 right-1 h-20 w-20 -translate-y-1/2 sm:right-2 sm:h-28 sm:w-28 -rotate-12 object-contain opacity-[0.09] mix-blend-multiply"
       />
-      <Image src={item.logo} alt="" width={40} height={40} className="relative h-[min(7vw,34px)] w-[min(7vw,34px)] shrink-0 object-contain mix-blend-multiply sm:h-10 sm:w-10" />
+      <Image src={item.logo} alt="" width={40} height={40} className="relative h-[min(6vw,30px)] w-[min(6vw,30px)] shrink-0 object-contain mix-blend-multiply sm:h-10 sm:w-10" />
       <span className="relative min-w-0 flex-1">
-        <span className={cn('block whitespace-nowrap text-[min(3.3vw,15px)] font-bold leading-snug text-[var(--ink)] sm:text-[15px]', item.titleClass)}>
+        <span className={cn('block whitespace-nowrap text-[min(3.2vw,15px)] font-bold leading-snug text-[var(--ink)] sm:text-[15px]', item.titleClass)}>
           {item.title}
         </span>
-        <span className="block whitespace-nowrap text-[min(2.88vw,13.9px)] font-medium leading-snug text-[var(--ink-muted)] sm:text-base xl:text-[17px]">
+        <span className="block whitespace-nowrap text-[min(2.78vw,14px)] font-medium leading-snug text-[var(--ink-muted)] sm:text-base xl:text-[17px]">
           {item.org}
         </span>
       </span>
