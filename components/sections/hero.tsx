@@ -73,13 +73,13 @@ export function Hero() {
 
             <h1
               id="hero-name"
-              className="mt-1.5 whitespace-nowrap text-[5.4vw] sm:text-[min(5.5vw,2.75rem)] font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-[2.2rem] xl:text-[2.6rem]"
+              className="mt-1.5 lg:mt-3 whitespace-nowrap text-[5.4vw] sm:text-[min(5.5vw,2.75rem)] font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-[2.2rem] xl:text-[2.6rem]"
             >
               {profile.name}
             </h1>
 
             {/* Titles: one line at every width */}
-            <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(2.8vw,17px)] sm:text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:justify-start lg:text-base">
+            <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(2.8vw,17px)] sm:text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:mt-6 lg:justify-start lg:text-base">
               {profile.titles.map((title, i) => (
                 <li key={title} className="flex items-center">
                   {i > 0 ? (
@@ -92,7 +92,7 @@ export function Hero() {
 
             {/* Three boxes: two roles over the degree at every width, as wide as the name on desktop.
                 Below sm everything inside scales with the screen so the two roles fit side by side. */}
-            <ul className="mx-auto mt-7 grid max-w-[29rem] auto-rows-fr grid-cols-[auto_1fr] gap-2 text-left sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:max-w-[40.5rem] sm:gap-2.5 lg:mx-0">
+            <ul className="mx-auto mt-7 grid max-w-[29rem] auto-rows-fr grid-cols-[auto_1fr] gap-2 text-left sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:max-w-[40.5rem] sm:gap-2.5 lg:mx-0 lg:mt-9 lg:gap-y-4">
               {AFFILIATIONS.map((item) => (
                 <li key={item.title} className="last:col-span-2">
                   <AffiliationBox item={item} />
@@ -101,7 +101,7 @@ export function Hero() {
             </ul>
 
             {/* Quick links: logo above label on phones, side by side from sm */}
-            <ul className="mx-auto mt-6 grid max-w-[29rem] grid-cols-4 sm:flex sm:max-w-none sm:justify-center sm:gap-x-8 lg:mx-0 lg:mt-7 lg:justify-start">
+            <ul className="mx-auto mt-6 grid max-w-[29rem] grid-cols-4 sm:flex sm:max-w-none sm:justify-center sm:gap-x-8 lg:mx-0 lg:mt-10 lg:justify-start">
               {QUICK_LINKS.map(({ label, href, Icon, iconClass }) => (
                 <li key={label}>
                   <Link
