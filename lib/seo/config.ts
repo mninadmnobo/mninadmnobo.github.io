@@ -59,8 +59,8 @@ export const SEO_CONFIG = {
     photo: '/Mohammad_Ninad_Mahmud_Nobo.jpg',
     cv: '/Mohammad_Ninad_Mahmud_Nobo_CV.pdf',
     icon: '/icon.svg',
-    /** Link-preview picture, drawn by scripts/social-card.mjs. */
-    og: '/social-card.jpg',
+    /** Link-preview picture, drawn by scripts/social-card.mjs. Raise `v` when it changes. */
+    og: '/social-card.jpg?v=2',
   },
 
   worksFor: [

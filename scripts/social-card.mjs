@@ -10,8 +10,8 @@ import { chromium } from 'playwright-core'
  *   pnpm build && node scripts/qa/serve.mjs      (in one terminal)
  *   node scripts/social-card.mjs                 (in another)
  *
- * Chat apps remember old previews by file name. If the picture changes, rename
- * it here and in `SEO_CONFIG.assets.og`.
+ * Chat apps remember old pictures by address. When the picture changes, raise
+ * the `?v=` number in `SEO_CONFIG.assets.og`.
  */
 const SITE = process.env.SITE ?? 'http://localhost:4321'
 const OUT = 'public/social-card.jpg'
@@ -28,10 +28,11 @@ await page.evaluate(async () => {
   const titles = [...hero.querySelector('ul').querySelectorAll('li')].map(text)
   const cards = [...hero.querySelectorAll('.brand-card')].map((card) => {
     const [title, org] = [...card.querySelectorAll('span.block')].map(text)
-    return { title, org, logo: card.querySelectorAll('img')[1].src }
+    return { brand: card.dataset.brand, title, org, logo: card.querySelectorAll('img')[1].src }
   })
   const portrait = hero.querySelector('svg').parentElement.outerHTML
-  const short = { buet: ['B.Sc. in CSE', 'BUET'] }
+  // Short forms: previews are shown small
+  const short = { diu: ['Lecturer', 'DIU'], buet: ['B.Sc. in CSE', 'BUET'] }
 
   document.body.innerHTML = `
     <style>
@@ -66,8 +67,8 @@ await page.evaluate(async () => {
         <h1>${words.slice(0, 2).join(' ')}<br>${words.slice(2, -1).join(' ')} <b>${words.at(-1)}</b></h1>
         <div class="titles">${titles.slice(0, 2).join('<i></i>')}<br>${titles.slice(2).join('<i></i>')}</div>
         <div class="orgs">${cards
-          .map(({ title, org, logo }) => {
-            const [t, o] = /BUET/.test(org) ? short.buet : [title, org]
+          .map(({ brand, title, org, logo }) => {
+            const [t, o] = short[brand] ?? [title, org]
             return `<div><img src="${logo}"><span><strong>${t}</strong>, ${o}</span></div>`
           })
           .join('')}</div>

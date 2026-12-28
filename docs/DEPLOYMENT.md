@@ -72,8 +72,8 @@ loads as unstyled HTML with no JavaScript.
 
 `public/social-card.jpg` is what Telegram, WhatsApp, Facebook, LinkedIn and X show for the
 link. `scripts/social-card.mjs` draws it from the built home page; run it again after changing
-the hero. Apps cache previews by file name, so rename the file when the picture changes, here
-and in `SEO_CONFIG.assets.og`.
+the hero. Apps cache the picture by address, so raise the `?v=` number in
+`SEO_CONFIG.assets.og` when it changes.
 
 ---
 
@@ -98,7 +98,7 @@ Debugger) to confirm the card renders and to bust their cache.
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | Site loads unstyled, no JS | `.nojekyll` missing — Jekyll stripped `_next/` | Confirm `postbuild` ran; CI's verify step catches this |
-| Link preview shows an old image | The app cached it | Refresh it in the app's debugger (Telegram: `@WebpageBot`), or rename the file |
+| Link preview shows an old image | The app cached it | Refresh it in the app's debugger (Telegram: `@WebpageBot`), and raise `?v=` in `SEO_CONFIG.assets.og` |
 | 404 on every asset | `basePath` mismatch | Check the workflow's resolved `NEXT_PUBLIC_BASE_PATH` against the repository name |
 | Contact form silently fails | Domain not allowed in EmailJS | Add the origin to the allowed-domains list in the EmailJS dashboard |
 | Deploy succeeds, nothing changes | Pages source set to a branch | Settings → Pages → Source → GitHub Actions |
