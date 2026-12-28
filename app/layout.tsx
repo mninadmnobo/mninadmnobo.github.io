@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 
 import { buildSchemaGraph, rootSiteMetadata, SEO_CONFIG } from '@/lib/seo/config'
+import { SiteBackdrop } from '@/components/layout/site-backdrop'
 import './globals.css'
 
 /**
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }}
         />
 
+        <SiteBackdrop />
         {children}
       </body>
     </html>
