@@ -170,13 +170,11 @@ The same `opacity: 0` start would hide the page from a client with JavaScript di
 next build  →  out/  →  scripts/postbuild.mjs  →  upload-pages-artifact
 ```
 
-`postbuild` does two things `next build` does not, both required by Pages:
+`postbuild` writes `.nojekyll`. Pages runs Jekyll over the tree by default, and Jekyll skips
+directories beginning with an underscore — without the marker the entire `_next/` directory
+is dropped and the site loads unstyled.
 
-1. Writes `.nojekyll`. Pages runs Jekyll over the tree by default, and Jekyll skips
-   directories beginning with an underscore — without the marker the entire `_next/`
-   directory is dropped and the site loads unstyled.
-2. Renames `out/opengraph-image` to `og.png` and repoints the references. Next writes that
-   file with no extension; Pages types responses by extension, so it would be served as
-   `application/octet-stream` and rejected by every social crawler.
+The link-preview picture, `public/social-card.jpg`, is a checked-in file drawn from the home
+page by `scripts/social-card.mjs`.
 
-CI asserts both outputs exist before deploying.
+CI asserts both files exist before deploying.

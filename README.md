@@ -81,7 +81,6 @@ app/
 ├── layout.tsx              Root layout, metadata, JSON-LD, fonts, theme provider
 ├── page.tsx                Homepage — section order is the site's argument
 ├── globals.css             Design tokens, layout primitives, motion
-├── opengraph-image.tsx     Build-time 1200x630 social card
 ├── sitemap.ts / robots.ts  Generated at build
 ├── cv/                     CV route + LaTeX source viewer
 

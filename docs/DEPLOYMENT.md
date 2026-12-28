@@ -13,7 +13,7 @@ push to main
   └─ pnpm lint          ← blocks the deploy
   └─ pnpm typecheck     ← blocks the deploy
   └─ pnpm build         ← next build, then postbuild
-  └─ verify export      ← asserts .nojekyll, og.png, index.html exist
+  └─ verify export      ← asserts .nojekyll, social-card.jpg, index.html exist
   └─ upload-pages-artifact (./out)
   └─ deploy-pages
 ```
@@ -59,8 +59,8 @@ NEXT_PUBLIC_BASE_PATH=/portfolio pnpm build
 
 ## What `postbuild` fixes
 
-[`scripts/postbuild.mjs`](../scripts/postbuild.mjs) does two things `next build` does not.
-Both are GitHub Pages specific, and both are asserted in CI.
+[`scripts/postbuild.mjs`](../scripts/postbuild.mjs) does one thing `next build` does not.
+It is GitHub Pages specific and asserted in CI.
 
 ### `.nojekyll`
 
@@ -68,23 +68,20 @@ Pages runs Jekyll over the published tree by default, and Jekyll ignores directo
 with an underscore. Without this marker the whole `_next/` directory is dropped and the site
 loads as unstyled HTML with no JavaScript.
 
-### `og.png`
+## Link-preview picture
 
-Next writes the generated OpenGraph card to `out/opengraph-image` — **with no file
-extension**. Pages picks a `Content-Type` from the extension, so an extensionless file is
-served as `application/octet-stream`, and every social crawler rejects it. `postbuild` renames
-it to `og.png` and repoints the `og:image` and `twitter:image` tags in the exported HTML.
-
-`app/opengraph-image.tsx` also needs `export const dynamic = 'force-static'`; without it,
-`output: 'export'` fails the build outright because image routes are treated as dynamic.
+`public/social-card.jpg` is what Telegram, WhatsApp, Facebook, LinkedIn and X show for the
+link. `scripts/social-card.mjs` draws it from the built home page; run it again after changing
+the hero. Apps cache previews by file name, so rename the file when the picture changes, here
+and in `SEO_CONFIG.assets.og`.
 
 ---
 
 ## Verifying a deploy
 
 ```bash
-curl -sI https://mninadmnobo.github.io/og.png | grep -i content-type
-# expect: content-type: image/png
+curl -sI https://mninadmnobo.github.io/social-card.jpg | grep -i content-type
+# expect: content-type: image/jpeg
 
 curl -s https://mninadmnobo.github.io/ | grep -o 'og:image[^>]*'
 curl -sI https://mninadmnobo.github.io/_next/static/ | head -1
@@ -101,9 +98,8 @@ Debugger) to confirm the card renders and to bust their cache.
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | Site loads unstyled, no JS | `.nojekyll` missing — Jekyll stripped `_next/` | Confirm `postbuild` ran; CI's verify step catches this |
-| Link preview shows no image | `og.png` served with the wrong content type | Check `curl -sI …/og.png`; re-run `postbuild` |
+| Link preview shows an old image | The app cached it | Refresh it in the app's debugger (Telegram: `@WebpageBot`), or rename the file |
 | 404 on every asset | `basePath` mismatch | Check the workflow's resolved `NEXT_PUBLIC_BASE_PATH` against the repository name |
-| Build fails on `/opengraph-image` | Missing `dynamic = 'force-static'` | Restore it in `app/opengraph-image.tsx` |
 | Contact form silently fails | Domain not allowed in EmailJS | Add the origin to the allowed-domains list in the EmailJS dashboard |
 | Deploy succeeds, nothing changes | Pages source set to a branch | Settings → Pages → Source → GitHub Actions |
 | `pnpm install --frozen-lockfile` fails | `pnpm-lock.yaml` out of date | Run `pnpm install` locally and commit the lockfile |

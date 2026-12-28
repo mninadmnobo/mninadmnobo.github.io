@@ -59,7 +59,8 @@ export const SEO_CONFIG = {
     photo: '/Mohammad_Ninad_Mahmud_Nobo.jpg',
     cv: '/Mohammad_Ninad_Mahmud_Nobo_CV.pdf',
     icon: '/icon.svg',
-    og: '/og.png',
+    /** Link-preview picture, drawn by scripts/social-card.mjs. */
+    og: '/social-card.jpg',
   },
 
   worksFor: [
@@ -973,13 +974,8 @@ export const rootSiteMetadata: Metadata = {
         url: `${SEO_CONFIG.siteUrl}${SEO_CONFIG.assets.og}`,
         width: 1200,
         height: 630,
-        alt: `${SEO_CONFIG.name} — AI/ML Engineer & Researcher`,
-      },
-      {
-        url: `${SEO_CONFIG.siteUrl}${SEO_CONFIG.assets.photo}`,
-        width: 800,
-        height: 800,
-        alt: SEO_CONFIG.name,
+        type: 'image/jpeg',
+        alt: `${SEO_CONFIG.name} — Lecturer, Researcher, Software Engineer and AI/ML Engineer`,
       },
     ],
   },
