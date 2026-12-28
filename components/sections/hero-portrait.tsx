@@ -8,8 +8,8 @@ const OVAL = { cx: 230, cy: 336, rx: 212, ry: 142 }
 const LEAN = `rotate(-20 ${OVAL.cx} ${OVAL.cy})`
 
 /**
- * Cut-out portrait on a blue oval, for md and up. Phones keep the round photo
- * in `hero.tsx`. The photo is an ordinary image laid over the drawing.
+ * Cut-out portrait on a blue oval. The photo is an ordinary image laid over
+ * the drawing.
  */
 export function HeroPortrait({ className }: { className?: string }) {
   return (

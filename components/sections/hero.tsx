@@ -36,7 +36,7 @@ const AFFILIATIONS: Affiliation[] = [
     brand: 'buet',
     // Sized so the full degree stays on one line at every width.
     titleClass:
-      'text-[min(2.38vw,12px)] tracking-[-0.02em] sm:text-[13.5px] sm:tracking-normal md:text-[15px] lg:text-[13.5px] lg:tracking-[-0.01em]',
+      'text-[min(2.38vw,12px)] tracking-[-0.02em] sm:text-[13.5px] sm:tracking-[-0.01em]',
   },
 ]
 
@@ -47,7 +47,7 @@ const QUICK_LINKS = [
   { label: 'View CV', href: profile.primary.cv, Icon: PdfIcon, iconClass: '' },
 ]
 
-/** From lg the name takes two lines, two words each. The last word is in the accent colour. */
+/** The name takes two lines, two words each. The last word is in the accent colour. */
 const [FIRST, SECOND, THIRD, LAST] = profile.name.split(' ')
 
 export function Hero() {
@@ -57,18 +57,8 @@ export function Hero() {
 
       <div className="container-page relative max-sm:px-[4vw]!">
         <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8 xl:gap-12">
-          {/* Portrait: round on phones; the cut-out above the text from md and on the right from lg */}
-          <HeroPortrait className="mx-auto hidden w-[19.5rem] md:block lg:order-last lg:mx-0 xl:w-[28rem]" />
-          <div className="relative mx-auto h-52 w-52 overflow-hidden rounded-full border-4 border-[var(--panel)] bg-[var(--panel-2)] shadow-[var(--shadow-card)] ring-1 ring-[var(--line-strong)] sm:h-64 sm:w-64 md:hidden">
-            <Image
-              src="/Mohammad_Ninad_Mahmud_Nobo.jpg"
-              alt={profile.name}
-              fill
-              sizes="(min-width: 640px) 256px, 208px"
-              className="object-cover"
-              priority
-            />
-          </div>
+          {/* Portrait: above the text up to lg, then on the right */}
+          <HeroPortrait className="mx-auto w-56 sm:w-72 md:w-[19.5rem] lg:order-last lg:mx-0 xl:w-[28rem]" />
 
           <div className="min-w-0 text-center lg:text-left">
             <p className="flex items-baseline justify-center gap-2 lg:justify-start">
@@ -79,36 +69,33 @@ export function Hero() {
 
             <h1
               id="hero-name"
-              className="mt-1.5 lg:mt-3 whitespace-nowrap text-[5.4vw] sm:text-[min(5.5vw,2.75rem)] font-extrabold leading-tight tracking-tight text-[var(--ink)] lg:text-[3.5rem] lg:leading-[1.1] xl:text-[4rem]"
+              className="mt-1.5 lg:mt-3 whitespace-nowrap text-[9.4vw] leading-[1.1] font-extrabold tracking-tight text-[var(--ink)] sm:text-[3.5rem] xl:text-[4rem]"
             >
-              {FIRST} {SECOND} <br className="hidden lg:inline" />
+              {FIRST} {SECOND} <br />
               {THIRD} <span className="text-[var(--fab-accent)]">{LAST}</span>
             </h1>
 
-            {/* From lg the titles come first, right under the name */}
-            <div className="flex flex-col lg:mt-4 lg:flex-col-reverse lg:gap-4">
-              {/* Bio: accent bar on the left, two lines from sm up */}
-              <p className="mx-auto mt-3 w-fit max-w-[84vw] rounded-l-xs border-l-[3px] border-[var(--fab-accent)] pl-3 text-left text-[clamp(12px,3.5vw,15px)] leading-relaxed font-medium text-balance text-[var(--ink-muted)] sm:mt-4 sm:pl-4 sm:text-base lg:mx-0 lg:mt-0 xl:text-lg xl:leading-relaxed">
-                {profile.bio[0]} <br className="hidden sm:inline" />
-                {profile.bio[1]}
-              </p>
+            {/* Titles: one line at every width */}
+            <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(2.8vw,17px)] sm:text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:justify-start lg:text-base xl:text-[17px]">
+              {profile.titles.map((title, i) => (
+                <li key={title} className="flex items-center">
+                  {i > 0 ? (
+                    <span className="mx-[1.5vw] h-1 w-1 rounded-full bg-[var(--fab-accent)] sm:mx-3" aria-hidden="true" />
+                  ) : null}
+                  {title}
+                </li>
+              ))}
+            </ul>
 
-              {/* Titles: one line at every width */}
-              <ul className="mt-3 flex justify-center whitespace-nowrap text-[min(2.8vw,17px)] sm:text-[min(3.1vw,17px)] font-semibold text-[var(--ink-muted)] sm:mt-4 lg:mt-0 lg:justify-start lg:text-base xl:text-[17px]">
-                {profile.titles.map((title, i) => (
-                  <li key={title} className="flex items-center">
-                    {i > 0 ? (
-                      <span className="mx-[1.5vw] h-1 w-1 rounded-full bg-[var(--fab-accent)] sm:mx-3" aria-hidden="true" />
-                    ) : null}
-                    {title}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Bio: accent bar on the left, two lines from sm up */}
+            <p className="mx-auto mt-3 w-fit max-w-[84vw] rounded-l-xs border-l-[3px] border-[var(--fab-accent)] pl-3 text-left text-[clamp(12px,3.5vw,15px)] leading-relaxed font-medium text-balance text-[var(--ink-muted)] sm:mt-4 sm:pl-4 sm:text-base lg:mx-0 xl:text-lg xl:leading-relaxed">
+              {profile.bio[0]} <br className="hidden sm:inline" />
+              {profile.bio[1]}
+            </p>
 
-            {/* Three boxes: two roles over the degree at every width, as wide as the name and the links on desktop.
+            {/* Three boxes: two roles over the degree at every width, as wide as the links from sm up.
                 Below sm everything inside scales with the screen so the two roles fit side by side. */}
-            <ul className="mx-auto mt-7 grid max-w-[29rem] auto-rows-fr grid-cols-[auto_1fr] gap-2 text-left sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] sm:max-w-[40.5rem] sm:gap-2.5 lg:mx-0 lg:mt-8 lg:max-w-[34.2rem] lg:grid-cols-[1fr_13rem] lg:gap-3">
+            <ul className="mx-auto mt-7 grid max-w-[29rem] auto-rows-fr grid-cols-[auto_1fr] gap-2 text-left sm:max-w-[34.2rem] sm:grid-cols-[1fr_13rem] sm:gap-3 lg:mx-0 lg:mt-8">
               {AFFILIATIONS.map((item) => (
                 <li key={item.title} className="last:col-span-2">
                   <AffiliationBox item={item} />
@@ -117,7 +104,7 @@ export function Hero() {
             </ul>
 
             {/* Quick links: logo above label on phones, side by side from sm */}
-            <ul className="mx-auto mt-6 grid max-w-[29rem] grid-cols-4 sm:flex sm:max-w-none sm:justify-center sm:gap-x-8 lg:mx-0 lg:mt-8 lg:max-w-[34.2rem] lg:justify-between lg:gap-x-0">
+            <ul className="mx-auto mt-6 grid max-w-[29rem] grid-cols-4 sm:flex sm:max-w-[34.2rem] sm:justify-between lg:mx-0 lg:mt-8">
               {QUICK_LINKS.map(({ label, href, Icon, iconClass }) => (
                 <li key={label}>
                   <Link
@@ -146,7 +133,7 @@ const ARROW =
 function AffiliationBox({ item }: { item: Affiliation }) {
   // mix-blend-multiply hides the white square baked into the DIU and BUET logos.
   const boxClass =
-    'brand-card relative flex h-full items-center gap-[min(1.4vw,7px)] overflow-hidden rounded-2xl border px-[min(1.8vw,9px)] py-1.5 sm:gap-3 sm:py-2.5 sm:pr-5 sm:pl-3.5 lg:gap-2.5 lg:pr-4 lg:pl-3'
+    'brand-card relative flex h-full items-center gap-[min(1.4vw,7px)] overflow-hidden rounded-2xl border px-[min(1.8vw,9px)] py-1.5 sm:gap-2.5 sm:py-2.5 sm:pr-4 sm:pl-3'
   const body = (
     <>
       {/* Faint oversized logo behind the text */}

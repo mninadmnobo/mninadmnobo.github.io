@@ -96,7 +96,7 @@ and other tabular values.
 
 | Role | Size |
 | :--- | :--- |
-| Hero name | `5.4vw` on phones, `min(5.5vw, 2.75rem)` from `sm`, one line; two lines from `lg` (`3.5rem`, `4rem` from `xl`) |
+| Hero name | `9.4vw` on phones, `3.5rem` from `sm`, `4rem` from `xl`, always two lines |
 | Section title | `text-2xl` → `text-4xl` |
 | Card title | `text-lg` |
 | Body | `text-base` / `text-sm`, `leading-relaxed` |
