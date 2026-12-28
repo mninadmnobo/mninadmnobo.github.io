@@ -4,6 +4,7 @@ import * as React from 'react'
 import { usePathname } from 'next/navigation'
 
 import { basePath } from '@/lib/config'
+import { isHomePath } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
 /** Real photos, washed to a pale blue. The sections of a page take them in turn. */
@@ -15,8 +16,9 @@ const PHOTOS = ['backdrop-ece-building.webp', 'backdrop-buet-gate.webp']
  * fades to the next one when a new section reaches the middle of the screen.
  */
 export function SiteBackdrop() {
-  // Start again from the first photo on every page.
-  return <Backdrop key={usePathname()} />
+  // Start again from the first photo on every page. Section addresses are all the home page.
+  const pathname = usePathname()
+  return <Backdrop key={isHomePath(pathname) ? '/' : pathname} />
 }
 
 function Backdrop() {

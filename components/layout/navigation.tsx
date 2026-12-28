@@ -4,70 +4,127 @@ import * as React from 'react'
 import { usePathname } from 'next/navigation'
 import { Menu, X, Mail, ArrowLeft } from 'lucide-react'
 
+import { basePath } from '@/lib/config'
 import { profile } from '@/lib/data'
+import {
+  SECTION_IDS,
+  SECTION_OFFSET,
+  isHomePath,
+  sectionFromHash,
+  sectionFromPath,
+  sectionUrl,
+  type SectionId,
+} from '@/lib/sections'
 import { cn } from '@/lib/utils'
 import { Link } from '@/components/ui/link'
 
-const SECTIONS = [
-  { href: '/', label: 'HOME' },
-  { href: '#about', label: 'ABOUT' },
-  { href: '#experience', label: 'EXPERIENCE' },
-  { href: '#research', label: 'RESEARCH' },
-  { href: '#projects', label: 'PROJECTS' },
-  { href: '#skills', label: 'SKILLS' },
+/** `null` is the top of the page. */
+const SECTIONS: { id: SectionId | null; label: string }[] = [
+  { id: null, label: 'HOME' },
+  { id: 'about', label: 'ABOUT' },
+  { id: 'experience', label: 'EXPERIENCE' },
+  { id: 'research', label: 'RESEARCH' },
+  { id: 'projects', label: 'PROJECTS' },
+  { id: 'skills', label: 'SKILLS' },
 ]
 
-const HEADER_OFFSET = 96
+/** How far below the top of the screen a section has to reach to become the current one. */
+const MARKER = 236
+/** ms without scrolling after which a jump counts as finished. */
+const JUMP_SETTLE = 400
+
+/** Section the reader is in now. */
+function currentSection(): SectionId | null {
+  if (window.scrollY < 96) return null
+  // The last section can be too short to reach the marker.
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) return 'contact'
+
+  let current: SectionId | null = null
+  for (const id of SECTION_IDS) {
+    const el = document.getElementById(id)
+    if (el && el.getBoundingClientRect().top <= MARKER) current = id
+  }
+  return current
+}
+
+/** Puts the section in the address bar without adding a history entry. */
+function showInAddressBar(id: SectionId | null) {
+  const url = sectionUrl(id)
+  if (window.location.pathname + window.location.hash !== url) window.history.replaceState(null, '', url)
+}
+
+/** Scrolls to a section and returns where the page will end up. */
+function scrollToSection(id: SectionId | null, behavior: ScrollBehavior) {
+  const el = id && document.getElementById(id)
+  const wanted = el ? el.getBoundingClientRect().top + window.scrollY - SECTION_OFFSET : 0
+  const top = Math.max(0, Math.min(wanted, document.documentElement.scrollHeight - window.innerHeight))
+  window.scrollTo({ top, behavior })
+  return top
+}
 
 export function Navigation() {
   const pathname = usePathname()
-  const isHome = pathname === '/'
+  const isHome = isHomePath(pathname)
 
-  const [activeSection, setActiveSection] = React.useState('/')
+  const [activeSection, setActiveSection] = React.useState<SectionId | null>(() => sectionFromPath(pathname))
   const [scrolled, setScrolled] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
 
-  // ── Active-section tracker ──────────────────────────────────────────────
+  /** Where a clicked link is scrolling to; `null` when no jump is running. */
+  const jumpTop = React.useRef<number | null>(null)
+  const jumpTimer = React.useRef(0)
+
+  // ── Active section and address bar ──────────────────────────────────────
   React.useEffect(() => {
     if (!isHome) return
 
-    const targets = ['about', 'experience', 'research', 'projects', 'skills', 'contact']
+    // Opened at /about or an old /#about link: start there.
+    const start = sectionFromPath(window.location.pathname.slice(basePath.length)) ?? sectionFromHash(window.location.hash)
+    if (start && currentSection() !== start) scrollToSection(start, 'instant')
+
     let frame = 0
 
     const update = () => {
       frame = 0
       setScrolled(window.scrollY > 8)
 
-      const marker = window.scrollY + HEADER_OFFSET + 140
-      let current = '/'
-
-      for (const id of targets) {
-        const el = document.getElementById(id)
-        if (el && el.offsetTop <= marker) current = `#${id}`
+      // A clicked link already set its section; skip the ones it passes.
+      if (jumpTop.current !== null) {
+        window.clearTimeout(jumpTimer.current)
+        jumpTimer.current = window.setTimeout(endJump, JUMP_SETTLE)
+        return
       }
 
-      if (window.scrollY < HEADER_OFFSET) {
-        current = '/'
-        if (window.location.hash === '#top' || window.location.hash === '#') {
-          window.history.replaceState(null, '', window.location.pathname)
-        }
-      }
-
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
-        current = '#contact'
-      }
-
+      const current = currentSection()
       setActiveSection(current)
+      showInAddressBar(current)
     }
+
+    // On arrival the clicked section stays current, even on a screen so tall
+    // that the page ends before the section reaches the top.
+    const endJump = () => {
+      const arrived = jumpTop.current !== null && Math.abs(window.scrollY - jumpTop.current) < 8
+      jumpTop.current = null
+      if (!arrived) update()
+    }
+
+    // The reader takes over: follow the scroll again right away.
+    const onInput = () => { jumpTop.current = null }
 
     const onScroll = () => { if (frame) return; frame = window.requestAnimationFrame(update) }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('wheel', onInput, { passive: true })
+    window.addEventListener('touchmove', onInput, { passive: true })
     return () => {
       if (frame) window.cancelAnimationFrame(frame)
+      window.clearTimeout(jumpTimer.current)
+      jumpTop.current = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('wheel', onInput)
+      window.removeEventListener('touchmove', onInput)
     }
   }, [isHome])
 
@@ -84,45 +141,19 @@ export function Navigation() {
     }
   }, [menuOpen])
 
-  const isContactActive = isHome && activeSection === '#contact'
+  const isContactActive = isHome && activeSection === 'contact'
 
-  const handleHomeClick = (e: React.MouseEvent) => {
-    if (isHome) {
-      e.preventDefault()
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      setActiveSection('/')
-      if (window.location.hash) {
-        window.history.replaceState(null, '', window.location.pathname)
-      }
-    }
-  }
+  const handleNavClick = (id: SectionId | null, e: React.MouseEvent) => {
+    // Leave "open in new tab" clicks, and links on other pages, to the browser.
+    if (!isHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
 
-  const handleNavClick = (href: string, e: React.MouseEvent) => {
-    if (href === '/') {
-      handleHomeClick(e)
-      setMenuOpen(false)
-      return
-    }
-
-    if (isHome && href.startsWith('#')) {
-      e.preventDefault()
-      const targetId = href.replace('#', '')
-      const el = document.getElementById(targetId)
-
-      if (el) {
-        setActiveSection(href)
-        setMenuOpen(false)
-
-        const targetTop = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET + 16
-        window.scrollTo({
-          top: Math.max(0, targetTop),
-          behavior: 'smooth',
-        })
-        if (window.location.hash !== href) {
-          window.history.replaceState(null, '', href)
-        }
-      }
-    }
+    e.preventDefault()
+    setMenuOpen(false)
+    setActiveSection(id)
+    showInAddressBar(id)
+    window.clearTimeout(jumpTimer.current) // left over from a jump just before this one
+    const top = scrollToSection(id, 'smooth')
+    jumpTop.current = Math.abs(window.scrollY - top) < 1 ? null : top
   }
 
   return (
@@ -152,7 +183,7 @@ export function Navigation() {
         {/* Brand */}
         <Link
           href="/"
-          onClick={handleHomeClick}
+          onClick={(e) => handleNavClick(null, e)}
           className={cn(
             'group flex shrink-0 items-center gap-2.5',
             'rounded-full py-1 pl-1 pr-3',
@@ -180,12 +211,12 @@ export function Navigation() {
         {isHome ? (
           <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
             {SECTIONS.map((section) => {
-              const isActive = activeSection === section.href
+              const isActive = activeSection === section.id
               return (
                 <Link
-                  key={section.href}
-                  href={section.href}
-                  onClick={(e) => handleNavClick(section.href, e)}
+                  key={section.label}
+                  href={`/${section.id ?? ''}`}
+                  onClick={(e) => handleNavClick(section.id, e)}
                   aria-current={isActive ? 'true' : undefined}
                   className={cn(
                     'relative rounded-full px-3.5 py-2 text-sm font-semibold no-underline',
@@ -219,8 +250,8 @@ export function Navigation() {
           {isHome ? (
             <>
               <Link
-                href="#contact"
-                onClick={(e) => handleNavClick('#contact', e)}
+                href="/contact"
+                onClick={(e) => handleNavClick('contact', e)}
                 className={cn(
                   'relative hidden sm:inline-flex items-center gap-1.5',
                   'rounded-full px-4 py-2 text-[13px] font-semibold no-underline',
@@ -251,8 +282,8 @@ export function Navigation() {
 
               {/* "Let's Connect" icon — phones */}
               <Link
-                href="#contact"
-                onClick={(e) => handleNavClick('#contact', e)}
+                href="/contact"
+                onClick={(e) => handleNavClick('contact', e)}
                 aria-label="Let's Connect"
                 className={cn(
                   'flex h-10 w-10 items-center justify-center rounded-full no-underline sm:hidden',
@@ -317,12 +348,12 @@ export function Navigation() {
           )}
         >
           {SECTIONS.map((section) => {
-            const isActive = activeSection === section.href
+            const isActive = activeSection === section.id
             return (
               <Link
-                key={section.href}
-                href={section.href}
-                onClick={(e) => handleNavClick(section.href, e)}
+                key={section.label}
+                href={`/${section.id ?? ''}`}
+                onClick={(e) => handleNavClick(section.id, e)}
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
                   'flex items-center justify-between rounded-2xl px-4 py-3',
@@ -345,5 +376,3 @@ export function Navigation() {
     </header>
   )
 }
-
-
