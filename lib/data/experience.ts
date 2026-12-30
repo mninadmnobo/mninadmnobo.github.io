@@ -30,8 +30,8 @@ export const experienceGroups: ExperienceGroup[] = [
         organization: 'Saturn Textiles Limited',
         logo: { src: '/logos/saturn-logo.jpg' },
         unit: 'Department of Research and Development (R&D)',
-        period: 'July 2026 – Present',
-        current: true,
+        period: 'July 2026 – December 2026',
+        current: false,
         workstreams: [
           {
             title: 'Full-Stack Web Development',
@@ -49,8 +49,8 @@ export const experienceGroups: ExperienceGroup[] = [
             title: 'Machine Learning & Computer Vision',
             tech: ['Python', 'PyTorch', 'Computer Vision', 'Deep Learning'],
             points: [
-              'Developing computer vision and deep learning models for automated fabric defect detection in industrial inspection.',
-              'Building automated 4-point quality scoring with generated inspection reports and annotated defect videos.',
+              'Developed computer vision and deep learning models for automated fabric defect detection in industrial inspection.',
+              'Built automated 4-point quality scoring with generated inspection reports and annotated defect videos.',
             ],
           },
         ],
