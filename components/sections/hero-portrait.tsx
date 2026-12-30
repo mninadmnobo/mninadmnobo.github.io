@@ -15,7 +15,7 @@ export function HeroPortrait({ className }: { className?: string }) {
         width={750}
         height={948}
         priority
-        className="absolute top-[0.8%] left-[7%] h-auto w-[83.5%]"
+        className="absolute top-[0.8%] left-[7%] h-auto w-[83.5%] [mask-image:linear-gradient(to_bottom,black_62%,transparent_96%)] [-webkit-mask-image:linear-gradient(to_bottom,black_62%,transparent_96%)]"
       />
     </div>
   )
