@@ -56,11 +56,11 @@ export const SEO_CONFIG = {
   },
 
   assets: {
-    photo: '/Mohammad_Ninad_Mahmud_Nobo.jpg',
+    photo: '/Mohammad_Ninad_Mahmud_Nobo_portrait.webp',
     cv: '/Mohammad_Ninad_Mahmud_Nobo_CV.pdf',
     icon: '/icon.svg',
     /** Link-preview picture, drawn by scripts/social-card.mjs. Raise `v` when it changes. */
-    og: '/social-card.jpg?v=2',
+    og: '/social-card.jpg?v=3',
   },
 
   worksFor: [

@@ -30,7 +30,7 @@ await page.evaluate(async () => {
     const [title, org] = [...card.querySelectorAll('span.block')].map(text)
     return { brand: card.dataset.brand, title, org, logo: card.querySelectorAll('img')[1].src }
   })
-  const portrait = hero.querySelector('svg').parentElement.outerHTML
+  const portrait = hero.querySelector('[data-hero-portrait]').outerHTML
   // Short forms: previews are shown small
   const short = { diu: ['Lecturer', 'DIU'], buet: ['B.Sc. in CSE', 'BUET'] }
 
